@@ -9,7 +9,6 @@ const NAV_LINKS = [
   { to: '/about', label: 'About Us' },
   { to: '/gallery', label: 'Gallery' },
   { to: '/health-and-care', label: 'Puppy Care' },
-  { to: '/adoption-process', label: 'Adoption' },
   { to: '/puppy-application', label: 'Application' },
 ];
 
@@ -155,11 +154,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <li>
                   <Link to="/health-and-care" className="hover:text-white underline-offset-4 hover:underline">
                     Health &amp; Puppy Care
-                  </Link>
-                </li>
-                <li>
-                  <Link to="/adoption-process" className="hover:text-white underline-offset-4 hover:underline">
-                    Adoption Process
                   </Link>
                 </li>
                 <li>

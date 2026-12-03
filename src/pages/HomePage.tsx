@@ -322,10 +322,10 @@ export function HomePage() {
               Send an Enquiry
             </Link>
             <Link
-              to="/adoption-process"
+              to="/puppy-application"
               className="px-6 py-3.5 rounded-lg border border-[#C9BFA8] text-[#1E2420] text-sm font-medium hover:bg-[#EAE3D3] transition-colors"
             >
-              View Adoption Process
+              Puppy Application
             </Link>
             {contactSettings.facebookUrl && (
               <a

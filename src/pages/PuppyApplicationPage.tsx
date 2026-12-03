@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ChevronDown,
   Download,
@@ -17,7 +17,7 @@ export const APPLICATION_EMAIL_SUBJECT = 'Labrador Puppy Purchase Application';
 export const OFFICIAL_FACEBOOK_PAGE_URL =
   'https://www.facebook.com/share/14yj8Zk3QzJ/?mibextid=wwXIfr';
 export const SUPPLIED_APPLICATION_PDF_PATH =
-  '/Labrador_Retriever_Puppy_Purchase_Enquiry_Form.pdf';
+  '/assets/aistudio/Labrador_Retriever_Puppy_Purchase_Form_f4408cdf.pdf';
 export const SUPPLIED_APPLICATION_PDF_FILENAME =
   'Labrador_Retriever_Puppy_Purchase_Enquiry_Form.pdf';
 
@@ -102,32 +102,12 @@ const APPLICATION_FAQS = [
 
 export function PuppyApplicationPage() {
   const { contactSettings } = useSiteData();
-  const [pdfAvailable, setPdfAvailable] = useState<boolean | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const facebookPageUrl = contactSettings.facebookUrl || OFFICIAL_FACEBOOK_PAGE_URL;
   const mailtoHref = `mailto:${APPLICATION_EMAIL}?subject=${encodeURIComponent(
     APPLICATION_EMAIL_SUBJECT
   )}`;
-
-  useEffect(() => {
-    let active = true;
-    async function verifySuppliedPdf() {
-      try {
-        const res = await fetch(SUPPLIED_APPLICATION_PDF_PATH, { method: 'HEAD' });
-        const contentType = (res.headers.get('content-type') || '').toLowerCase();
-        if (active) {
-          setPdfAvailable(res.ok && contentType.includes('application/pdf'));
-        }
-      } catch {
-        if (active) setPdfAvailable(false);
-      }
-    }
-    void verifySuppliedPdf();
-    return () => {
-      active = false;
-    };
-  }, []);
 
   return (
     <>
@@ -245,10 +225,10 @@ export function PuppyApplicationPage() {
                 <div className="flex items-start justify-between gap-4 pb-4 border-b border-[#E5DEC9]">
                   <div>
                     <p className="text-xs font-medium text-[#6D523E]">
-                      Official PDF Form
+                      Official PDF Form · 5 Pages
                     </p>
                     <h3 className="font-serif text-lg font-semibold text-[#1C3A2B] mt-0.5">
-                      Puppy Purchase Enquiry Form
+                      Puppy Purchase Enquiry &amp; Home-Suitability Form
                     </h3>
                   </div>
                   <FileText
@@ -263,20 +243,36 @@ export function PuppyApplicationPage() {
                   </p>
                   <ul className="space-y-2 border-t border-[#E5DEC9] pt-3">
                     <li className="flex justify-between gap-2 pb-1.5 border-b border-dashed border-[#E5DEC9]">
-                      <span>1. Applicant Contact &amp; Location Details</span>
-                      <span className="font-mono text-[#56635A]">Required</span>
+                      <span>1. Applicant details</span>
+                      <span className="font-mono text-[#56635A]">Page 1</span>
                     </li>
                     <li className="flex justify-between gap-2 pb-1.5 border-b border-dashed border-[#E5DEC9]">
-                      <span>2. Household, Yard &amp; Daily Routine</span>
-                      <span className="font-mono text-[#56635A]">Required</span>
+                      <span>2. Puppy you are interested in</span>
+                      <span className="font-mono text-[#56635A]">Pages 1–2</span>
                     </li>
                     <li className="flex justify-between gap-2 pb-1.5 border-b border-dashed border-[#E5DEC9]">
-                      <span>3. Puppy Coat Colour &amp; Sex Preference</span>
-                      <span className="font-mono text-[#56635A]">Required</span>
+                      <span>3. Household and living environment</span>
+                      <span className="font-mono text-[#56635A]">Page 3</span>
+                    </li>
+                    <li className="flex justify-between gap-2 pb-1.5 border-b border-dashed border-[#E5DEC9]">
+                      <span>4. Previous and current pet experience</span>
+                      <span className="font-mono text-[#56635A]">Page 3</span>
+                    </li>
+                    <li className="flex justify-between gap-2 pb-1.5 border-b border-dashed border-[#E5DEC9]">
+                      <span>5. Puppy care and wellbeing</span>
+                      <span className="font-mono text-[#56635A]">Page 4</span>
+                    </li>
+                    <li className="flex justify-between gap-2 pb-1.5 border-b border-dashed border-[#E5DEC9]">
+                      <span>6. Purchase and collection arrangements</span>
+                      <span className="font-mono text-[#56635A]">Page 4</span>
+                    </li>
+                    <li className="flex justify-between gap-2 pb-1.5 border-b border-dashed border-[#E5DEC9]">
+                      <span>7. Additional information</span>
+                      <span className="font-mono text-[#56635A]">Page 5</span>
                     </li>
                     <li className="flex justify-between gap-2">
-                      <span>4. Care &amp; Ownership Acknowledgements</span>
-                      <span className="font-mono text-[#56635A]">Signature</span>
+                      <span>8. Applicant declaration &amp; signature</span>
+                      <span className="font-mono text-[#56635A]">Page 5</span>
                     </li>
                   </ul>
                 </div>
@@ -299,49 +295,24 @@ export function PuppyApplicationPage() {
                 page.
               </p>
 
-              <div className="pt-2 space-y-3">
-                {pdfAvailable === true ? (
-                  <a
-                    href={SUPPLIED_APPLICATION_PDF_PATH}
-                    download={SUPPLIED_APPLICATION_PDF_FILENAME}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#1C3A2B] text-[#FAF8F3] text-sm font-medium hover:bg-[#264D3A] transition-colors"
-                  >
-                    <Download className="w-4 h-4" aria-hidden="true" />
-                    Download Application Form (PDF)
-                  </a>
-                ) : pdfAvailable === false ? (
-                  <div className="space-y-3">
-                    <button
-                      type="button"
-                      disabled
-                      className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#1C3A2B]/45 text-[#FAF8F3] text-sm font-medium cursor-not-allowed"
-                    >
-                      <Download className="w-4 h-4" aria-hidden="true" />
-                      Download Application Form (PDF)
-                    </button>
-                    <p
-                      role="status"
-                      className="text-xs sm:text-sm text-[#6D523E] bg-white border border-[#DFD4BC] rounded-xl p-4 max-w-xl"
-                    >
-                      The supplied PDF file (
-                      <span className="font-mono">{SUPPLIED_APPLICATION_PDF_FILENAME}</span>
-                      ) has not been added to the website&rsquo;s public files yet. Please
-                      contact us by email or Facebook below and we will gladly send the
-                      form directly.
-                    </p>
-                  </div>
-                ) : (
-                  <a
-                    href={SUPPLIED_APPLICATION_PDF_PATH}
-                    download={SUPPLIED_APPLICATION_PDF_FILENAME}
-                    className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#1C3A2B] text-[#FAF8F3] text-sm font-medium hover:bg-[#264D3A] transition-colors"
-                  >
-                    <Download className="w-4 h-4" aria-hidden="true" />
-                    Download Application Form (PDF)
-                  </a>
-                )}
+              <div className="pt-2 flex flex-wrap items-center gap-4">
+                <a
+                  href={SUPPLIED_APPLICATION_PDF_PATH}
+                  download={SUPPLIED_APPLICATION_PDF_FILENAME}
+                  className="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-lg bg-[#1C3A2B] text-[#FAF8F3] text-sm font-medium hover:bg-[#264D3A] transition-colors"
+                >
+                  <Download className="w-4 h-4" aria-hidden="true" />
+                  Download Application Form (PDF)
+                </a>
+                <a
+                  href={SUPPLIED_APPLICATION_PDF_PATH}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-lg border border-[#C9BFA8] text-[#1E2420] text-sm font-medium hover:bg-white transition-colors"
+                >
+                  Open PDF in New Tab
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                </a>
               </div>
             </div>
           </div>

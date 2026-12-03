@@ -254,7 +254,7 @@ export function AdminReviewsContentTab({
             Editable Website Content
           </h2>
           <p className="text-sm text-[#56635A]">
-            Update Home, About Us, and Adoption Process copy directly.
+            Update Home and About Us copy directly.
           </p>
         </div>
 
@@ -310,20 +310,6 @@ export function AdminReviewsContentTab({
               maxLength={2000}
               value={pages.aboutPlacement}
               onChange={(e) => setPages({ ...pages, aboutPlacement: e.target.value })}
-              className="w-full px-3 py-2 rounded-lg bg-[#F1ECE1]/50 border border-[#D4CCB8] text-sm"
-            />
-          </div>
-          <div>
-            <label className="block text-xs font-medium mb-1">
-              Adoption Process Introduction
-            </label>
-            <textarea
-              rows={2}
-              required
-              minLength={10}
-              maxLength={1000}
-              value={pages.adoptionIntro}
-              onChange={(e) => setPages({ ...pages, adoptionIntro: e.target.value })}
               className="w-full px-3 py-2 rounded-lg bg-[#F1ECE1]/50 border border-[#D4CCB8] text-sm"
             />
           </div>
