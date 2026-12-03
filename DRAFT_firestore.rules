@@ -1,0 +1,355 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isEmailVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedAdmin() {
+      return isEmailVerified() && request.auth.token.email == 'mastermindzak@gmail.com';
+    }
+
+    function isAdmin() {
+      return isBootstrappedAdmin() || (isEmailVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Validation Blueprints
+    function isValidPuppy(data) {
+      return data.keys().hasAll([
+          'slug', 'name', 'colour', 'sex', 'dateOfBirth', 'status',
+          'published', 'price', 'healthRecordsVerified',
+          'microchipNumber', 'sourceNumber', 'healthSummary', 'vaccinationStatus',
+          'description', 'isDemonstration', 'complianceVerified',
+          'images', 'featuredImageIndex', 'videos',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'slug', 'name', 'colour', 'sex', 'dateOfBirth', 'status',
+          'published', 'price', 'healthRecordsVerified',
+          'microchipNumber', 'sourceNumber', 'healthSummary', 'vaccinationStatus',
+          'description', 'isDemonstration', 'complianceVerified',
+          'images', 'featuredImageIndex', 'videos',
+          'createdAt', 'updatedAt'
+        ])
+        && data.slug is string && data.slug.size() >= 2 && data.slug.size() <= 120 && data.slug.matches('^[a-z0-9\\-]+$')
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.colour in ['Chocolate', 'Yellow', 'Black']
+        && data.sex in ['Male', 'Female']
+        && data.dateOfBirth is string && data.dateOfBirth.size() == 10 && data.dateOfBirth.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && data.status in ['Available', 'Reserved', 'Unavailable', 'Adopted']
+        && data.published is bool
+        && data.price is string && data.price.size() <= 40
+        && data.healthRecordsVerified is bool
+        && data.microchipNumber is string && data.microchipNumber.size() <= 30
+        && data.sourceNumber is string && data.sourceNumber.size() <= 30
+        && data.healthSummary is string && data.healthSummary.size() <= 1000
+        && data.vaccinationStatus is string && data.vaccinationStatus.size() <= 300
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 2000
+        && data.isDemonstration is bool
+        && data.complianceVerified is bool
+        && (
+          data.isDemonstration == true
+          || data.published == false
+          || data.status != 'Available'
+          || (
+            data.complianceVerified == true
+            && data.microchipNumber.matches('^[0-9]{15}$')
+            && data.sourceNumber.matches('^[A-Z0-9]{6,20}$')
+          )
+        )
+        && data.images is list
+        && data.images.size() >= 1 && data.images.size() <= 12
+        && data.images[0] is string && data.images[0].size() >= 1 && data.images[0].size() <= 300000
+        && data.featuredImageIndex is number
+        && data.featuredImageIndex >= 0 && data.featuredImageIndex < data.images.size()
+        && data.videos is list
+        && data.videos.size() <= 4
+        && (data.videos.size() == 0 || (data.videos[0] is string && data.videos[0].size() >= 1 && data.videos[0].size() <= 2000))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEnquiry(data) {
+      return data.keys().hasAll([
+          'fullName', 'email', 'phone', 'suburbOrState', 'puppyId', 'puppyName',
+          'enquiryType', 'message', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'fullName', 'email', 'phone', 'suburbOrState', 'puppyId', 'puppyName',
+          'enquiryType', 'message', 'status', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.fullName is string && data.fullName.size() >= 2 && data.fullName.size() <= 120
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160 && data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$')
+        && data.phone is string && data.phone.size() <= 30
+        && data.suburbOrState is string && data.suburbOrState.size() >= 2 && data.suburbOrState.size() <= 120
+        && data.puppyId is string && data.puppyId.size() <= 128
+        && data.puppyName is string && data.puppyName.size() <= 80
+        && data.enquiryType in ['puppy', 'general']
+        && data.message is string && data.message.size() >= 10 && data.message.size() <= 3000
+        && data.status in ['new', 'replied', 'archived']
+        && data.adminNotes is string && data.adminNotes.size() <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGalleryItem(data) {
+      return data.keys().hasAll([
+          'title', 'category', 'mediaType', 'caption', 'imageUrl', 'videoUrl', 'altText', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'title', 'category', 'mediaType', 'caption', 'imageUrl', 'videoUrl', 'altText', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.category in [
+          'Individual Puppies', 'Labrador Mothers', 'Labrador Fathers',
+          'Puppies Playing', 'Growing Up', 'Family Environment'
+        ]
+        && data.mediaType in ['image', 'video']
+        && data.caption is string && data.caption.size() <= 500
+        && data.imageUrl is string && data.imageUrl.size() <= 300000
+        && data.videoUrl is string && data.videoUrl.size() <= 2000
+        && (
+          (data.mediaType == 'image' && data.imageUrl.size() >= 1)
+          || (data.mediaType == 'video' && data.videoUrl.size() >= 1)
+        )
+        && data.altText is string && data.altText.size() >= 1 && data.altText.size() <= 200
+        && data.sortOrder is number
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidParentDog(data) {
+      return data.keys().hasAll([
+          'name', 'role', 'colour', 'description', 'temperament', 'imageUrl', 'altText', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'role', 'colour', 'description', 'temperament', 'imageUrl', 'altText', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+        && data.role in ['Mother', 'Father']
+        && data.colour in ['Chocolate', 'Yellow', 'Black']
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 1200
+        && data.temperament is string && data.temperament.size() >= 1 && data.temperament.size() <= 300
+        && data.imageUrl is string && data.imageUrl.size() >= 1 && data.imageUrl.size() <= 300000
+        && data.altText is string && data.altText.size() >= 1 && data.altText.size() <= 200
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidTestimonial(data) {
+      return data.keys().hasAll([
+          'authorName', 'location', 'puppyName', 'quote', 'dateLabel', 'published', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'authorName', 'location', 'puppyName', 'quote', 'dateLabel', 'published', 'createdAt', 'updatedAt'
+        ])
+        && data.authorName is string && data.authorName.size() >= 2 && data.authorName.size() <= 100
+        && data.location is string && data.location.size() >= 2 && data.location.size() <= 100
+        && data.puppyName is string && data.puppyName.size() <= 80
+        && data.quote is string && data.quote.size() >= 10 && data.quote.size() <= 1200
+        && data.dateLabel is string && data.dateLabel.size() >= 2 && data.dateLabel.size() <= 40
+        && data.published is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContactSettings(data) {
+      return data.keys().hasAll([
+          'email', 'phone', 'whatsappNumber', 'facebookUrl', 'locationLabel', 'defaultSourceNumber', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'email', 'phone', 'whatsappNumber', 'facebookUrl', 'locationLabel', 'defaultSourceNumber', 'updatedAt'
+        ])
+        && data.email is string && data.email.size() <= 160
+        && data.phone is string && data.phone.size() <= 40
+        && data.whatsappNumber is string && data.whatsappNumber.size() <= 30
+        && data.facebookUrl is string && data.facebookUrl.size() <= 300
+        && data.locationLabel is string && data.locationLabel.size() >= 2 && data.locationLabel.size() <= 120
+        && data.defaultSourceNumber is string && data.defaultSourceNumber.size() <= 30
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPageContent(data) {
+      return data.keys().hasAll([
+          'heroIntro', 'aboutPhilosophy', 'aboutWelfare', 'aboutPlacement', 'adoptionIntro', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'heroIntro', 'aboutPhilosophy', 'aboutWelfare', 'aboutPlacement', 'adoptionIntro', 'updatedAt'
+        ])
+        && data.heroIntro is string && data.heroIntro.size() >= 10 && data.heroIntro.size() <= 800
+        && data.aboutPhilosophy is string && data.aboutPhilosophy.size() >= 10 && data.aboutPhilosophy.size() <= 2000
+        && data.aboutWelfare is string && data.aboutWelfare.size() >= 10 && data.aboutWelfare.size() <= 2000
+        && data.aboutPlacement is string && data.aboutPlacement.size() >= 10 && data.aboutPlacement.size() <= 2000
+        && data.adoptionIntro is string && data.adoptionIntro.size() >= 10 && data.adoptionIntro.size() <= 1000
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAdminUser(data) {
+      return data.keys().hasAll(['email', 'addedAt'])
+        && data.keys().hasOnly(['email', 'addedAt'])
+        && data.email is string && data.email.size() >= 5 && data.email.size() <= 160
+        && data.addedAt is timestamp;
+    }
+
+    // Startup connection check document
+    match /test/connection {
+      allow get: if true;
+    }
+
+    // Puppies (Published public catalog, Admin full access)
+    match /puppies/{puppyId} {
+      allow get: if isValidId(puppyId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isBootstrappedAdmin();
+      allow create: if isValidId(puppyId)
+        && isAdmin()
+        && isValidPuppy(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(puppyId)
+        && isAdmin()
+        && isValidPuppy(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'slug', 'name', 'colour', 'sex', 'dateOfBirth', 'status',
+          'published', 'price', 'healthRecordsVerified',
+          'microchipNumber', 'sourceNumber', 'healthSummary', 'vaccinationStatus',
+          'description', 'isDemonstration', 'complianceVerified',
+          'images', 'featuredImageIndex', 'videos', 'updatedAt'
+        ]);
+      allow delete: if isValidId(puppyId) && isAdmin();
+    }
+
+    // Enquiries (Public create-only, Admin read/manage)
+    match /enquiries/{enquiryId} {
+      allow get: if isValidId(enquiryId) && isAdmin();
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(enquiryId)
+        && isValidEnquiry(incoming())
+        && incoming().status == 'new'
+        && incoming().adminNotes == ''
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(enquiryId)
+        && isAdmin()
+        && isValidEnquiry(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'adminNotes', 'updatedAt']);
+      allow delete: if isValidId(enquiryId) && isAdmin();
+    }
+
+    // Gallery (Public read, Admin write)
+    match /gallery/{itemId} {
+      allow get: if isValidId(itemId);
+      allow list: if true;
+      allow create: if isValidId(itemId)
+        && isAdmin()
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(itemId)
+        && isAdmin()
+        && isValidGalleryItem(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'category', 'mediaType', 'caption', 'imageUrl', 'videoUrl', 'altText', 'sortOrder', 'updatedAt'
+        ]);
+      allow delete: if isValidId(itemId) && isAdmin();
+    }
+
+    // Parent Dogs (Public read, Admin write)
+    match /parents/{parentId} {
+      allow get: if isValidId(parentId);
+      allow list: if true;
+      allow create: if isValidId(parentId)
+        && isAdmin()
+        && isValidParentDog(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(parentId)
+        && isAdmin()
+        && isValidParentDog(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'role', 'colour', 'description', 'temperament', 'imageUrl', 'altText', 'updatedAt'
+        ]);
+      allow delete: if isValidId(parentId) && isAdmin();
+    }
+
+    // Testimonials (Published public read, Admin full access)
+    match /testimonials/{testimonialId} {
+      allow get: if isValidId(testimonialId) && (existing().published == true || isAdmin());
+      allow list: if resource.data.published == true || isBootstrappedAdmin();
+      allow create: if isValidId(testimonialId)
+        && isAdmin()
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(testimonialId)
+        && isAdmin()
+        && isValidTestimonial(incoming())
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'authorName', 'location', 'puppyName', 'quote', 'dateLabel', 'published', 'updatedAt'
+        ]);
+      allow delete: if isValidId(testimonialId) && isAdmin();
+    }
+
+    // Site Content & Configurable Settings
+    match /siteContent/contact {
+      allow get: if true;
+      allow create: if isAdmin() && isValidContactSettings(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidContactSettings(incoming()) && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'email', 'phone', 'whatsappNumber', 'facebookUrl', 'locationLabel', 'defaultSourceNumber', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    match /siteContent/pages {
+      allow get: if true;
+      allow create: if isAdmin() && isValidPageContent(incoming()) && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidPageContent(incoming()) && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'heroIntro', 'aboutPhilosophy', 'aboutWelfare', 'aboutPlacement', 'adoptionIntro', 'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // Admins
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && (isBootstrappedAdmin() || (isEmailVerified() && request.auth.uid == adminId));
+      allow list: if isBootstrappedAdmin();
+      allow create: if isValidId(adminId) && isBootstrappedAdmin() && isValidAdminUser(incoming()) && incoming().addedAt == request.time;
+      allow update: if isValidId(adminId) && isBootstrappedAdmin() && isValidAdminUser(incoming()) && incoming().addedAt == existing().addedAt;
+      allow delete: if isValidId(adminId) && isBootstrappedAdmin();
+    }
+  }
+}

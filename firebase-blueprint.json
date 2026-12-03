@@ -1,0 +1,337 @@
+{
+  "entities": {
+    "Puppy": {
+      "title": "Puppy",
+      "description": "An individual Labrador Retriever puppy profile with photos, videos, publishing state, price, and Victorian compliance fields.",
+      "type": "object",
+      "properties": {
+        "slug": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "colour": {
+          "type": "string",
+          "enum": ["Chocolate", "Yellow", "Black"]
+        },
+        "sex": {
+          "type": "string",
+          "enum": ["Male", "Female"]
+        },
+        "dateOfBirth": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Available", "Reserved", "Unavailable", "Adopted"]
+        },
+        "published": {
+          "type": "boolean"
+        },
+        "price": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "healthRecordsVerified": {
+          "type": "boolean"
+        },
+        "microchipNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "sourceNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 30
+        },
+        "healthSummary": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000
+        },
+        "vaccinationStatus": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "isDemonstration": {
+          "type": "boolean"
+        },
+        "complianceVerified": {
+          "type": "boolean"
+        },
+        "images": {
+          "type": "array",
+          "description": "Ordered array of 1 to 12 puppy photograph URLs."
+        },
+        "featuredImageIndex": {
+          "type": "number",
+          "description": "Zero-based index of the main featured photograph."
+        },
+        "videos": {
+          "type": "array",
+          "description": "Array of 0 to 4 uploaded video URLs."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "slug",
+        "name",
+        "colour",
+        "sex",
+        "dateOfBirth",
+        "status",
+        "published",
+        "price",
+        "healthRecordsVerified",
+        "microchipNumber",
+        "sourceNumber",
+        "healthSummary",
+        "vaccinationStatus",
+        "description",
+        "isDemonstration",
+        "complianceVerified",
+        "images",
+        "featuredImageIndex",
+        "videos",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Enquiry": {
+      "title": "Enquiry",
+      "description": "A puppy adoption or general contact enquiry submitted by a visitor.",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "suburbOrState": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "puppyId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "puppyName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "enquiryType": { "type": "string", "enum": ["puppy", "general"] },
+        "message": { "type": "string", "minLength": 10, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["new", "replied", "archived"] },
+        "adminNotes": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "fullName",
+        "email",
+        "phone",
+        "suburbOrState",
+        "puppyId",
+        "puppyName",
+        "enquiryType",
+        "message",
+        "status",
+        "adminNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Photograph or video item in the public breeder gallery.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Individual Puppies",
+            "Labrador Mothers",
+            "Labrador Fathers",
+            "Puppies Playing",
+            "Growing Up",
+            "Family Environment"
+          ]
+        },
+        "mediaType": { "type": "string", "enum": ["image", "video"] },
+        "caption": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "imageUrl": { "type": "string", "minLength": 0, "maxLength": 300000 },
+        "videoUrl": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "altText": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title",
+        "category",
+        "mediaType",
+        "caption",
+        "imageUrl",
+        "videoUrl",
+        "altText",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ParentDog": {
+      "title": "ParentDog",
+      "description": "Adult Labrador mother or father profile.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["Mother", "Father"] },
+        "colour": { "type": "string", "enum": ["Chocolate", "Yellow", "Black"] },
+        "description": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "temperament": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "imageUrl": { "type": "string", "minLength": 1, "maxLength": 300000 },
+        "altText": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "name",
+        "role",
+        "colour",
+        "description",
+        "temperament",
+        "imageUrl",
+        "altText",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Verified owner review managed by the administrator.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "location": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "puppyName": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "quote": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "dateLabel": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "published": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "authorName",
+        "location",
+        "puppyName",
+        "quote",
+        "dateLabel",
+        "published",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContactSettings": {
+      "title": "ContactSettings",
+      "description": "Administrator-configurable contact and compliance settings.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "whatsappNumber": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "facebookUrl": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "locationLabel": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "defaultSourceNumber": { "type": "string", "minLength": 0, "maxLength": 30 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "email",
+        "phone",
+        "whatsappNumber",
+        "facebookUrl",
+        "locationLabel",
+        "defaultSourceNumber",
+        "updatedAt"
+      ]
+    },
+    "PageContent": {
+      "title": "PageContent",
+      "description": "Administrator-editable website copy sections.",
+      "type": "object",
+      "properties": {
+        "heroIntro": { "type": "string", "minLength": 10, "maxLength": 800 },
+        "aboutPhilosophy": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "aboutWelfare": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "aboutPlacement": { "type": "string", "minLength": 10, "maxLength": 2000 },
+        "adoptionIntro": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "heroIntro",
+        "aboutPhilosophy",
+        "aboutWelfare",
+        "aboutPlacement",
+        "adoptionIntro",
+        "updatedAt"
+      ]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized administrator document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "minLength": 5, "maxLength": 160 },
+        "addedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/puppies/{puppyId}": {
+      "schema": { "$ref": "#/entities/Puppy" },
+      "description": "Published puppy profiles readable by public; unpublished drafts and writes restricted to admins."
+    },
+    "/enquiries/{enquiryId}": {
+      "schema": { "$ref": "#/entities/Enquiry" },
+      "description": "Visitor enquiries; public create-only with status forced to new; admin-only read/update/delete."
+    },
+    "/gallery/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Public gallery photographs and videos; admin-only writes."
+    },
+    "/parents/{parentId}": {
+      "schema": { "$ref": "#/entities/ParentDog" },
+      "description": "Public parent dog profiles; admin-only writes."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Published testimonials readable by public; admin-only writes."
+    },
+    "/siteContent/contact": {
+      "schema": { "$ref": "#/entities/ContactSettings" },
+      "description": "Configurable contact details and default Victorian PER source number."
+    },
+    "/siteContent/pages": {
+      "schema": { "$ref": "#/entities/PageContent" },
+      "description": "Editable website narrative content."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminUser" },
+      "description": "Authorized administrator records."
+    }
+  }
+}

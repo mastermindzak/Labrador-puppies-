@@ -1,0 +1,8 @@
+{
+  "name": "Labrador Retriever Puppies",
+  "description": "Labrador Retriever Puppies in Victoria, Australia. Ethically raised Chocolate, Yellow, and Black Labrador Retriever companions with transparent Victorian Pet Exchange Register compliance.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
