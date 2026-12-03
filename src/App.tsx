@@ -15,6 +15,7 @@ import { PuppyDetailPage } from './pages/PuppyDetailPage';
 import { GalleryPage } from './pages/GalleryPage';
 import { HealthCarePage } from './pages/HealthCarePage';
 import { AdoptionProcessPage } from './pages/AdoptionProcessPage';
+import { PuppyApplicationPage } from './pages/PuppyApplicationPage';
 import { ContactPage } from './pages/ContactPage';
 import { AdminPage } from './pages/AdminPage';
 
@@ -67,6 +68,7 @@ export default function App() {
               <Route path="/gallery" element={<GalleryPage />} />
               <Route path="/health-and-care" element={<HealthCarePage />} />
               <Route path="/adoption-process" element={<AdoptionProcessPage />} />
+              <Route path="/puppy-application" element={<PuppyApplicationPage />} />
               <Route path="/contact" element={<ContactPage />} />
               <Route path="/admin" element={<AdminPage />} />
               <Route path="*" element={<NotFoundPage />} />

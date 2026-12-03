@@ -10,6 +10,7 @@ const NAV_LINKS = [
   { to: '/gallery', label: 'Gallery' },
   { to: '/health-and-care', label: 'Puppy Care' },
   { to: '/adoption-process', label: 'Adoption' },
+  { to: '/puppy-application', label: 'Application' },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -32,7 +33,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {/* Zone 2: 5 concise single-line navigation links */}
           <nav
             aria-label="Primary Navigation"
-            className="hidden lg:flex items-center gap-7 text-sm font-medium text-[#56635A]"
+            className="hidden lg:flex items-center gap-6 text-sm font-medium text-[#56635A]"
           >
             {NAV_LINKS.map((item) => (
               <NavLink
@@ -159,6 +160,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
                 <li>
                   <Link to="/adoption-process" className="hover:text-white underline-offset-4 hover:underline">
                     Adoption Process
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/puppy-application" className="hover:text-white underline-offset-4 hover:underline">
+                    Puppy Application
                   </Link>
                 </li>
               </ul>
